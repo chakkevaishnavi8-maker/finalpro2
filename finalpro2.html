@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SurveyHub — Discover & Participate</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#faf7f2;--warm:#f2ede4;--warm2:#ede6da;
+  --ink:#1a1612;--ink2:#3d3730;--ink3:#7a7068;--ink4:#b0a89e;
+  --accent:#c9440f;--accent2:#e8762a;
+  --teal:#1a7a6e;--gold:#c9930f;--blue:#1a4a8a;
+  --border:#ddd6cc;--card:#ffffff;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 4px 24px rgba(26,22,18,0.08);
+  --shadow-lg:0 12px 48px rgba(26,22,18,0.15);
+  --tr:all 0.22s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--warm2);border-radius:3px;}
+
+/* ── MOBILE NAV ── */
+.mobile-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1.5px solid var(--border);
+  padding:8px 0 max(8px,env(safe-area-inset-bottom));
+  z-index:500;justify-content:space-around;
+}
+.mob-nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:9px;font-weight:700;color:var(--ink3);
+  cursor:pointer;padding:4px 10px;border-radius:8px;
+  transition:var(--tr);letter-spacing:0.3px;text-transform:uppercase;
+}
+.mob-nav-item .mni{font-size:19px;}
+.mob-nav-item.active{color:var(--accent);}
+
+/* ── HERO ── */
+.hero{
+  background:var(--ink);position:relative;overflow:hidden;
+  padding:clamp(36px,6vw,72px) clamp(16px,5vw,48px) clamp(56px,8vw,88px);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 80% at 85% 40%,rgba(201,68,15,0.2) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 60% at 5% 85%,rgba(26,122,110,0.13) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 50% at 50% 10%,rgba(26,74,138,0.08) 0%,transparent 60%);
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,0.035) 1px,transparent 1px);
+  background-size:28px 28px;pointer-events:none;
+}
+.hero-inner{
+  position:relative;z-index:1;max-width:1140px;margin:0 auto;
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(18px,4vw,48px);
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(201,68,15,0.18);border:1px solid rgba(201,68,15,0.32);
+  border-radius:30px;padding:5px 14px;font-size:11px;font-weight:700;
+  color:var(--accent2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;
+}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(32px,5.5vw,62px);font-weight:900;
+  color:#fff;line-height:1.06;letter-spacing:-1.5px;margin-bottom:13px;
+}
+.hero-title em{color:var(--accent2);font-style:normal;}
+.hero-sub{font-size:clamp(13px,1.6vw,16px);color:rgba(255,255,255,0.5);max-width:420px;line-height:1.7;font-weight:300;}
+.hero-stats{display:flex;flex-direction:column;gap:10px;min-width:148px;}
+.hero-stat{
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.09);
+  border-radius:13px;padding:13px 16px;text-align:center;backdrop-filter:blur(12px);transition:var(--tr);
+}
+.hero-stat:hover{background:rgba(255,255,255,0.1);}
+.hero-stat .val{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;color:#fff;line-height:1;}
+.hero-stat .lbl{font-size:10px;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+#sync-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(62,207,142,0.18);border:1px solid rgba(62,207,142,0.35);
+  border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;
+  color:#3ecf8e;letter-spacing:0.5px;margin-bottom:10px;
+  opacity:0;transform:translateY(-8px);transition:all 0.4s ease;
+}
+
+/* ── SEARCH ── */
+.search-strip{max-width:1140px;margin:-28px auto 0;padding:0 clamp(16px,4vw,48px);position:relative;z-index:20;}
+.search-bar{
+  background:#fff;border-radius:var(--radius);box-shadow:0 8px 40px rgba(26,22,18,0.16);
+  display:flex;align-items:center;padding:6px 6px 6px 18px;gap:10px;
+}
+.search-icon{font-size:17px;color:var(--ink4);flex-shrink:0;}
+.search-input{flex:1;border:none;outline:none;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);background:transparent;padding:10px 0;min-width:0;}
+.search-input::placeholder{color:var(--ink4);}
+.search-btn{background:var(--ink);color:#fff;border:none;padding:11px 20px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:var(--tr);white-space:nowrap;flex-shrink:0;}
+.search-btn:hover{background:var(--accent);}
+
+/* ── SYNC NOTICE ── */
+.sync-notice{max-width:1140px;margin:14px auto 0;padding:0 clamp(16px,4vw,48px);}
+.sync-inner{
+  background:#fff;border:1.5px solid var(--border);border-radius:12px;
+  padding:11px 16px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink3);
+  flex-wrap:wrap;transition:var(--tr);
+}
+.sync-inner strong{color:var(--ink);}
+.refresh-btn{
+  margin-left:auto;background:var(--ink);color:#fff;border:none;
+  padding:7px 16px;border-radius:8px;font-size:12px;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--tr);
+}
+.refresh-btn:hover{background:var(--accent);}
+
+/* ── BODY ── */
+.body-wrap{max-width:1140px;margin:0 auto;padding:clamp(22px,4vw,44px) clamp(16px,4vw,48px) clamp(60px,6vw,100px);}
+
+/* ── FEATURED ── */
+.feat-banner{
+  background:linear-gradient(135deg,var(--ink) 0%,#2c221a 100%);
+  border-radius:20px;padding:clamp(20px,3vw,36px) clamp(18px,3vw,40px);
+  margin-bottom:34px;display:grid;grid-template-columns:1fr auto;
+  gap:clamp(12px,3vw,28px);align-items:center;overflow:hidden;position:relative;cursor:pointer;transition:var(--tr);
+}
+.feat-banner::before{content:'';position:absolute;right:-50px;top:-50px;width:240px;height:240px;border-radius:50%;background:rgba(201,68,15,0.1);pointer-events:none;}
+.feat-banner::after{content:'';position:absolute;left:-30px;bottom:-40px;width:160px;height:160px;border-radius:50%;background:rgba(26,122,110,0.07);pointer-events:none;}
+.feat-banner:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+.feat-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(201,68,15,0.22);border:1px solid rgba(201,68,15,0.38);border-radius:30px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+.feat-title{font-family:'Playfair Display',serif;font-size:clamp(16px,2.5vw,26px);font-weight:800;color:#fff;line-height:1.2;margin-bottom:8px;position:relative;z-index:1;}
+.feat-desc{font-size:13px;color:rgba(255,255,255,0.46);line-height:1.6;max-width:460px;font-weight:300;position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.feat-meta{display:flex;gap:clamp(8px,2vw,20px);margin-top:13px;flex-wrap:wrap;}
+.feat-meta-item{font-size:12px;color:rgba(255,255,255,0.38);}
+.feat-action{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0;}
+.feat-num{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,44px);font-weight:900;color:#fff;line-height:1;text-align:center;}
+.feat-lbl{font-size:10px;color:rgba(255,255,255,0.38);text-transform:uppercase;letter-spacing:0.8px;text-align:center;margin-top:2px;}
+.btn-take{background:var(--accent);color:#fff;border:none;padding:11px 22px;border-radius:11px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:var(--tr);white-space:nowrap;}
+.btn-take:hover{background:var(--accent2);transform:scale(1.04);}
+
+/* ── FILTER ROW ── */
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:26px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.f-label{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:0.8px;margin-right:4px;white-space:nowrap;flex-shrink:0;}
+.f-chip{padding:7px 16px;border-radius:30px;border:1.5px solid var(--border);background:transparent;color:var(--ink2);font-size:13px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer;transition:var(--tr);white-space:nowrap;flex-shrink:0;}
+.f-chip:hover{border-color:var(--accent);color:var(--accent);}
+.f-chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+.sort-sel{margin-left:auto;background:transparent;border:1.5px solid var(--border);border-radius:30px;padding:7px 14px;font-family:'Outfit',sans-serif;font-size:12px;color:var(--ink2);cursor:pointer;outline:none;white-space:nowrap;flex-shrink:0;}
+
+/* ── SECTION HEAD ── */
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:18px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;color:var(--ink);}
+.sec-count{font-size:13px;color:var(--ink4);font-weight:500;}
+
+/* ── CARDS GRID ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(12px,2vw,20px);}
+
+/* ── SURVEY CARD ── */
+.s-card{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;animation:cardIn 0.4s ease both;transition:var(--tr);}
+@keyframes cardIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.s-card:hover{border-color:transparent;box-shadow:var(--shadow-lg);transform:translateY(-4px);}
+.s-card:active{transform:scale(0.99);}
+.s-stripe{height:4px;}
+.s-body{padding:16px 16px 0;}
+.s-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.cat-pill{font-size:10px;font-weight:700;padding:4px 10px;border-radius:30px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;}
+.status-text{font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px;}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.s-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:800;color:var(--ink);line-height:1.3;margin-bottom:6px;}
+.s-desc{font-size:12px;color:var(--ink3);line-height:1.6;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.s-info{display:flex;border-top:1px solid var(--border);background:var(--warm);}
+.info-item{flex:1;padding:11px 13px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--border);}
+.info-item:last-child{border-right:none;}
+.info-val{font-family:'Playfair Display',serif;font-size:15px;font-weight:800;color:var(--ink);}
+.info-lbl{font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:0.6px;}
+.s-footer{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-top:1px solid var(--border);}
+.deadline-txt{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:4px;}
+.deadline-txt.urgent{color:var(--accent);font-weight:600;}
+.btn-card{display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:#fff;border:none;padding:8px 14px;border-radius:9px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:var(--tr);}
+.btn-card:hover{background:var(--accent);}
+
+/* ── EMPTY ── */
+.empty-wrap{text-align:center;padding:70px 20px;}
+.empty-icon{font-size:52px;margin-bottom:14px;}
+.empty-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--ink);margin-bottom:6px;}
+.empty-sub{font-size:13px;color:var(--ink3);}
+
+/* ── DRAWER ── */
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(26,22,18,0.52);backdrop-filter:blur(6px);z-index:900;}
+.drawer-overlay.open{display:block;animation:fadeO 0.25s ease;}
+@keyframes fadeO{from{opacity:0}to{opacity:1}}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);
+  background:var(--cream);overflow-y:auto;z-index:901;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform 0.3s cubic-bezier(.4,0,.2,1);
+}
+.drawer.open{transform:translateX(0);}
+.dr-header{position:sticky;top:0;background:var(--cream);border-bottom:1.5px solid var(--border);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;z-index:2;flex-shrink:0;}
+.dr-back{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink3);cursor:pointer;background:none;border:none;font-family:'Outfit',sans-serif;transition:color 0.18s;padding:0;}
+.dr-back:hover{color:var(--ink);}
+.dr-close{width:34px;height:34px;border-radius:9px;background:var(--warm);border:1.5px solid var(--border);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:var(--tr);color:var(--ink2);}
+.dr-close:hover{background:var(--ink);color:#fff;}
+.dr-body{padding:clamp(16px,4vw,26px);flex:1;}
+
+/* Detail */
+.d-tag{margin-bottom:12px;}
+.d-title{font-family:'Playfair Display',serif;font-size:clamp(19px,3vw,26px);font-weight:900;color:var(--ink);line-height:1.2;margin-bottom:9px;}
+.d-desc{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:18px;font-weight:400;}
+.d-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.d-stat{background:#fff;border:1.5px solid var(--border);border-radius:13px;padding:12px 13px;text-align:center;}
+.d-stat .v{font-family:'Playfair Display',serif;font-size:19px;font-weight:800;color:var(--ink);}
+.d-stat .l{font-size:10px;color:var(--ink4);text-transform:uppercase;letter-spacing:0.7px;margin-top:3px;}
+.d-sec-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:800;color:var(--ink);margin-bottom:11px;display:flex;align-items:center;gap:7px;}
+.q-preview{background:#fff;border:1.5px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:18px;}
+.q-prev-item{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;gap:11px;align-items:flex-start;}
+.q-prev-item:last-child{border-bottom:none;}
+.q-num{width:25px;height:25px;border-radius:7px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink3);flex-shrink:0;margin-top:1px;}
+.q-prev-text{font-size:13px;color:var(--ink);font-weight:500;line-height:1.4;}
+.q-prev-type{font-size:10px;color:var(--ink4);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px;}
+.q-prev-opts{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;}
+.q-prev-chip{font-size:10px;background:var(--warm);border:1px solid var(--border);border-radius:20px;padding:2px 8px;color:var(--ink3);}
+.p-item{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--border);font-size:13px;}
+.p-item:last-child{border-bottom:none;}
+.p-av{width:30px;height:30px;border-radius:9px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink3);font-size:12px;flex-shrink:0;}
+.p-name{font-weight:600;color:var(--ink);font-size:13px;}
+.p-date{font-size:10px;color:var(--ink4);margin-top:1px;}
+.p-ans{margin-left:auto;font-size:11px;color:var(--ink3);max-width:110px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.btn-start{width:100%;background:var(--accent);color:#fff;border:none;padding:14px;border-radius:13px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;}
+.btn-start:hover{background:#a83609;transform:translateY(-1px);box-shadow:0 6px 24px rgba(201,68,15,0.32);}
+.survey-closed{text-align:center;padding:15px;background:rgba(239,68,68,0.07);border:1.5px solid rgba(239,68,68,0.2);border-radius:13px;font-size:13px;color:#ef4444;font-weight:600;}
+
+/* Form */
+.form-hd{margin-bottom:18px;}
+.form-title{font-family:'Playfair Display',serif;font-size:clamp(16px,2.5vw,21px);font-weight:900;color:var(--ink);margin-bottom:4px;}
+.form-sub{font-size:12px;color:var(--ink4);}
+.prog-wrap{margin-bottom:16px;}
+.prog-label{font-size:11px;color:var(--ink3);margin-bottom:5px;display:flex;justify-content:space-between;}
+.prog-track{height:5px;background:var(--warm2);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s ease;}
+.form-q{background:#fff;border:1.5px solid var(--border);border-radius:13px;padding:clamp(13px,3vw,19px);margin-bottom:11px;transition:border-color 0.18s;}
+.form-q:focus-within{border-color:var(--ink);}
+.fq-type-lbl{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:5px;}
+.fq-text{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px;line-height:1.4;}
+.fq-badge{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;background:var(--warm);border-radius:6px;font-size:10px;color:var(--ink3);font-weight:700;margin-right:7px;vertical-align:middle;flex-shrink:0;}
+/* Radio */
+.radio-opt{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:7px;cursor:pointer;transition:var(--tr);font-size:13px;color:var(--ink2);user-select:none;}
+.radio-opt:last-child{margin-bottom:0;}
+.radio-opt:hover{border-color:var(--ink3);background:var(--warm);}
+.radio-opt.sel{border-color:var(--ink);background:var(--ink);color:#fff;}
+.radio-circle{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.radio-opt.sel .radio-circle::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff;display:block;}
+/* Checkbox */
+.check-opt{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:7px;cursor:pointer;transition:var(--tr);font-size:13px;color:var(--ink2);user-select:none;}
+.check-opt:last-child{margin-bottom:0;}
+.check-opt:hover{border-color:var(--ink3);background:var(--warm);}
+.check-opt.sel{border-color:var(--accent);background:rgba(201,68,15,0.06);color:var(--ink);}
+.check-box{width:17px;height:17px;border-radius:5px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.check-opt.sel .check-box{background:var(--accent);border-color:var(--accent);}
+.check-opt.sel .check-box::after{content:'✓';font-size:10px;color:#fff;font-weight:700;}
+/* Stars */
+.stars-row{display:flex;gap:7px;flex-wrap:wrap;}
+.star-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:19px;cursor:pointer;transition:var(--tr);display:flex;align-items:center;justify-content:center;color:#ccc;}
+.star-btn:hover{transform:scale(1.1);}
+.star-btn.lit{border-color:var(--gold);background:rgba(201,147,15,0.1);color:var(--gold);}
+.star-lbl{font-size:11px;color:var(--ink3);margin-top:5px;}
+/* Textarea */
+.text-ans{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);background:#fff;resize:vertical;min-height:78px;outline:none;transition:border-color 0.18s;}
+.text-ans:focus{border-color:var(--ink);}
+/* Footer */
+.form-footer{border-top:1.5px solid var(--border);padding:14px 20px;background:var(--cream);position:sticky;bottom:0;flex-shrink:0;z-index:2;}
+.name-row{display:flex;gap:10px;margin-bottom:10px;align-items:center;}
+.name-input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);background:#fff;outline:none;transition:border-color 0.18s;min-width:0;}
+.name-input:focus{border-color:var(--ink);}
+.btn-submit{width:100%;background:var(--ink);color:#fff;border:none;padding:14px;border-radius:11px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:var(--tr);}
+.btn-submit:hover{background:var(--accent);transform:translateY(-1px);}
+.btn-submit:disabled{background:var(--ink3);cursor:not-allowed;transform:none;}
+/* Success */
+.success-screen{display:none;text-align:center;padding:44px 18px;}
+.success-screen.show{display:block;}
+.success-icon{width:74px;height:74px;background:rgba(26,122,110,0.12);border:2px solid var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px;}
+.success-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;color:var(--ink);margin-bottom:7px;}
+.success-sub{font-size:13px;color:var(--ink3);line-height:1.6;margin-bottom:22px;}
+.btn-browse{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border:none;padding:11px 22px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:var(--tr);}
+.btn-browse:hover{background:var(--accent);}
+
+/* ── COLOR MAP ── */
+.stripe-edu{background:linear-gradient(90deg,#1a4a8a,#3b7dd8);}
+.stripe-campus{background:linear-gradient(90deg,#5b2fa0,#9b6ee8);}
+.stripe-elect{background:linear-gradient(90deg,#c9930f,#e8b52a);}
+.stripe-book{background:linear-gradient(90deg,#1a7a6e,#3ecf8e);}
+.pill-edu{background:rgba(26,74,138,0.1);color:#1a4a8a;}
+.pill-campus{background:rgba(91,47,160,0.1);color:#5b2fa0;}
+.pill-elect{background:rgba(201,147,15,0.1);color:#a07500;}
+.pill-book{background:rgba(26,122,110,0.1);color:#1a7a6e;}
+.dot-active{background:#22c55e;}.dot-expiring{background:#f97316;}.dot-expired{background:#ef4444;}
+.text-active{color:#16a34a;}.text-expiring{color:#ea580c;}.text-expired{color:#ef4444;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;}
+  .hero-stats{flex-direction:row;flex-wrap:wrap;}
+  .hero-stat{min-width:88px;flex:1;}
+  .feat-banner{grid-template-columns:1fr;}
+  .feat-action{flex-direction:row;justify-content:space-between;width:100%;}
+}
+@media(max-width:600px){
+  .mobile-nav{display:flex;}
+  body{padding-bottom:60px;}
+  .sort-sel{display:none;}
+  .cards-grid{grid-template-columns:1fr;}
+  .dr-back{font-size:12px;}
+  .sync-inner{flex-wrap:wrap;}
+  .refresh-btn{margin-left:0;width:100%;}
+  .drawer{top:auto;right:0;left:0;bottom:0;width:100%;height:92vh;border-radius:20px 20px 0 0;transform:translateY(100%);}
+  .drawer.open{transform:translateY(0);}
+  .dr-header::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:4px;border-radius:2px;background:var(--border);}
+}
+@media(max-width:380px){
+  .f-chip{padding:6px 11px;font-size:12px;}
+  .star-btn{width:35px;height:35px;font-size:17px;}
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mob-nav-item active" onclick="mobileNav(this,'all')"><span class="mni">🏠</span>All</div>
+  <div class="mob-nav-item" onclick="mobileNav(this,'Education/Tech')"><span class="mni">🎓</span>Edu</div>
+  <div class="mob-nav-item" onclick="mobileNav(this,'Campus/Social')"><span class="mni">🏫</span>Campus</div>
+  <div class="mob-nav-item" onclick="mobileNav(this,'Election/Marketing')"><span class="mni">🗳️</span>Vote</div>
+  <div class="mob-nav-item" onclick="mobileNav(this,'Book/Research')"><span class="mni">📚</span>Research</div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div id="sync-badge">🔄 New survey added!</div>
+      <div class="hero-eyebrow">🗂 Public Survey Portal</div>
+      <h1 class="hero-title">Share your<br><em>voice.</em></h1>
+      <p class="hero-sub">Browse open surveys, take part in research, and help shape decisions — from campus life to technology and beyond.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val" id="hs-total">0</div><div class="lbl">Surveys</div></div>
+      <div class="hero-stat"><div class="val" id="hs-active">0</div><div class="lbl">Active</div></div>
+      <div class="hero-stat"><div class="val" id="hs-resp">0</div><div class="lbl">Responses</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search-strip">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" placeholder="Search surveys by title or topic…" oninput="applyFilters()">
+    <button class="search-btn" onclick="applyFilters()">Search</button>
+  </div>
+</div>
+
+<!-- SYNC NOTICE -->
+<div class="sync-notice">
+  <div class="sync-inner" id="admin-notice">
+    <span style="font-size:17px;">🔗</span>
+    <span>Surveys are <strong>live-synced</strong> from the Admin panel. New surveys appear here instantly.</span>
+    <button class="refresh-btn" onclick="manualSync()">🔄 Refresh</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<main class="body-wrap">
+  <div id="featured-section"></div>
+  <div class="filter-row">
+    <span class="f-label">Filter:</span>
+    <button class="f-chip active" onclick="setFilter(this,'all')">All</button>
+    <button class="f-chip" onclick="setFilter(this,'Education/Tech')">🎓 Education/Tech</button>
+    <button class="f-chip" onclick="setFilter(this,'Campus/Social')">🏫 Campus/Social</button>
+    <button class="f-chip" onclick="setFilter(this,'Election/Marketing')">🗳️ Election/Marketing</button>
+    <button class="f-chip" onclick="setFilter(this,'Book/Research')">📚 Book/Research</button>
+    <select class="sort-sel" id="sort-select" onchange="applyFilters()">
+      <option value="newest">Newest First</option>
+      <option value="popular">Most Responses</option>
+      <option value="deadline">Closing Soon</option>
+    </select>
+  </div>
+  <div class="sec-head">
+    <div class="sec-title" id="section-title">All Surveys</div>
+    <div class="sec-count" id="section-count"></div>
+  </div>
+  <div class="cards-grid" id="cards-grid"></div>
+  <div class="empty-wrap" id="empty-state" style="display:none;">
+    <div class="empty-icon">🔍</div>
+    <div class="empty-title">No surveys found</div>
+    <div class="empty-sub">Try a different filter or search term.</div>
+  </div>
+</main>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="dr-header">
+    <button class="dr-back" id="drawer-back-btn" onclick="drawerBack()">← Back</button>
+    <button class="dr-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="dr-body" id="drawer-body"></div>
+  <div class="form-footer" id="form-footer" style="display:none;">
+    <div class="name-row">
+      <input class="name-input" id="resp-name" placeholder="Your name (optional — can stay anonymous)">
+    </div>
+    <button class="btn-submit" id="submit-btn" onclick="submitResponse()">✅ Submit My Responses</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ SEED DATA (12 surveys) ═══════════════════
+const SEED = [
+  {id:1,title:'Campus Facilities Feedback',category:'Campus/Social',qtype:'rating',topic:'Gather student feedback on library, cafeteria, sports and hostel amenities to improve daily campus life.',publish:'2026-01-10',validity:'2026-04-30',
+    questions:[
+      {text:'How would you rate the library facilities overall?',type:'rating',options:[]},
+      {text:'Rate your satisfaction with cafeteria food quality.',type:'rating',options:[]},
+      {text:'How would you rate the sports and gym facilities?',type:'rating',options:[]},
+      {text:'Which campus area needs the most urgent improvement?',type:'radio',options:['Library','Cafeteria','Sports complex','Hostel','Classrooms','Wi-Fi coverage']},
+      {text:'Which amenities do you use most frequently?',type:'mcq',options:['Library','Cafeteria','Gym / Sports','Computer lab','Auditorium','Reading room']},
+      {text:'Share any specific suggestions to improve campus life.',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Aisha Sharma',date:'2026-01-15',answers:['4 Stars','3 Stars','4 Stars','Cafeteria','Library, Cafeteria','More healthy food options please']},
+      {id:2,name:'Rahul Verma',date:'2026-01-17',answers:['5 Stars','4 Stars','3 Stars','Sports complex','Gym / Sports','Extended gym hours till 10pm']},
+      {id:3,name:'Priya Nair',date:'2026-01-20',answers:['3 Stars','3 Stars','4 Stars','Library','Library, Reading room','Better AC and seating in library']},
+      {id:4,name:'Karan Mehta',date:'2026-01-22',answers:['4 Stars','2 Stars','5 Stars','Cafeteria','Cafeteria','More variety in canteen menu']},
+    ]},
+  {id:2,title:'AI & Machine Learning Awareness',category:'Education/Tech',qtype:'mcq',topic:'Survey on student awareness and interest in AI/ML technologies, tools being used, and current skill levels across the institution.',publish:'2026-02-01',validity:'2026-04-30',
+    questions:[
+      {text:'Have you completed or enrolled in any AI/ML course so far?',type:'radio',options:['Yes, completed a course','Yes, currently enrolled','I plan to enroll soon','No, not interested yet']},
+      {text:'Which AI tools do you use regularly in work or studies?',type:'mcq',options:['ChatGPT','GitHub Copilot','Google Gemini','Claude by Anthropic','Midjourney / DALL·E','Perplexity AI','None of the above']},
+      {text:'Rate your current AI/ML knowledge and confidence.',type:'rating',options:[]},
+      {text:'What is the biggest barrier stopping you from learning AI?',type:'radio',options:['Not enough time','Too technical / complex','Lack of good resources','Not relevant to my career','High cost of tools','Fear of the learning curve']},
+      {text:'How should AI be integrated into academic teaching?',type:'mcq',options:['As a standalone elective','Embedded in every subject','Dedicated AI lab sessions','Guest lectures from industry','Self-paced online modules','Not necessary at all']},
+      {text:'Describe one AI use case you wish existed in your field of study.',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Sameer Khan',date:'2026-02-05',answers:['Yes, completed a course','ChatGPT, Claude by Anthropic','4 Stars','Not enough time','As a standalone elective, Guest lectures from industry','AI tutor that adapts to each student\'s pace']},
+      {id:2,name:'Deepa Patel',date:'2026-02-07',answers:['I plan to enroll soon','ChatGPT','2 Stars','Too technical / complex','Dedicated AI lab sessions','AI to simplify complex medical research papers']},
+      {id:3,name:'Aryan Singh',date:'2026-02-10',answers:['Yes, currently enrolled','GitHub Copilot, ChatGPT','3 Stars','Lack of good resources','Embedded in every subject','Automated code reviewer for student assignments']},
+    ]},
+  {id:3,title:'Student Body Election 2026',category:'Election/Marketing',qtype:'radio',topic:'Annual student body election — cast your vote for President and share your top campus priorities for the year.',publish:'2026-02-10',validity:'2026-02-28',
+    questions:[
+      {text:'Who is your preferred candidate for Student Body President 2026?',type:'radio',options:['🟦 Candidate A – Maya Roy','🟩 Candidate B – Dev Sharma','🟥 Candidate C – Lena Khan','⬜ I wish to abstain']},
+      {text:'Which campus issues should the new president prioritize?',type:'mcq',options:['Tuition / fee reduction','Faster campus Wi-Fi','More cultural & social events','Sports infrastructure funding','Mental health support services','Placement & internship support','Eco-friendly / green campus']},
+      {text:'Rate the previous student council\'s overall performance.',type:'rating',options:[]},
+      {text:'How should the student council communicate updates?',type:'radio',options:['WhatsApp / Telegram groups','Official college app','Notice boards','Email newsletter','Instagram / social media','Town hall meetings']},
+      {text:'What one policy change would make the biggest positive difference on campus?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Arjun Reddy',date:'2026-02-11',answers:['🟦 Candidate A – Maya Roy','Tuition / fee reduction, Mental health support services','3 Stars','WhatsApp / Telegram groups','Reduce semester fees by 20%']},
+      {id:2,name:'Sneha Das',date:'2026-02-12',answers:['🟩 Candidate B – Dev Sharma','Faster campus Wi-Fi, Placement & internship support','4 Stars','Official college app','Deploy fibre Wi-Fi across all buildings']},
+      {id:3,name:'Vikram Singh',date:'2026-02-12',answers:['🟦 Candidate A – Maya Roy','More cultural & social events','3 Stars','Instagram / social media','Host at least 4 major fests per year']},
+      {id:4,name:'Neha Gupta',date:'2026-02-13',answers:['🟥 Candidate C – Lena Khan','Sports infrastructure funding','5 Stars','Town hall meetings','Build a proper multi-purpose stadium']},
+      {id:5,name:'Rohan Das',date:'2026-02-14',answers:['🟩 Candidate B – Dev Sharma','Mental health support services, Tuition / fee reduction','4 Stars','Email newsletter','Mandatory counselling orientation for all freshers']},
+    ]},
+  {id:4,title:'Reading Habits & Book Culture Research',category:'Book/Research',qtype:'text',topic:'Academic research on student reading habits, format preferences (print vs digital), favourite genres, and how reading culture has evolved post-pandemic.',publish:'2026-01-20',validity:'2026-05-15',
+    questions:[
+      {text:'On average, how many books do you read per month?',type:'radio',options:['0 — I rarely read books','1–2 books','3–5 books','6–10 books','More than 10 books']},
+      {text:'Which reading formats do you prefer?',type:'mcq',options:['Physical / printed books','E-books (Kindle, Kobo)','Audiobooks (Audible, Spotify)','PDF / academic papers','Web articles & blogs','Manga / graphic novels / comics']},
+      {text:'Which genres interest you most?',type:'mcq',options:['Literary fiction / Novels','Non-fiction & essays','Self-help & personal development','Academic & research papers','Science fiction & fantasy','Biography & memoir','Thriller & mystery','History & politics']},
+      {text:'Rate your reading consistency and discipline this year.',type:'rating',options:[]},
+      {text:'Has your reading habit changed in the last 2–3 years?',type:'radio',options:['Read more — I developed the habit','Read the same — no major change','Read less — too busy or distracted','I switched formats (e.g. to audio)','I never had a reading habit']},
+      {text:'Describe your current reading routine — when, where, and for how long.',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Riya Mehta',date:'2026-01-25',answers:['1–2 books','Physical / printed books, E-books (Kindle, Kobo)','Literary fiction / Novels, Self-help & personal development','3 Stars','Read more — I developed the habit','I read for 30 minutes before bed each night']},
+      {id:2,name:'Amit Bose',date:'2026-01-28',answers:['3–5 books','Audiobooks (Audible, Spotify)','Non-fiction & essays, Biography & memoir','4 Stars','I switched formats (e.g. to audio)','I listen to audiobooks on my 45-min daily commute']},
+    ]},
+  {id:5,title:'Mental Health & Student Wellness',category:'Campus/Social',qtype:'rating',topic:'Understanding student mental health challenges, coping strategies, and awareness of campus wellness and counselling resources.',publish:'2026-02-01',validity:'2026-05-31',
+    questions:[
+      {text:'Rate your overall mental well-being this semester.',type:'rating',options:[]},
+      {text:'What are your biggest sources of stress right now?',type:'mcq',options:['Academic performance pressure','Financial difficulties','Career & placement uncertainty','Relationship / social issues','Family expectations','Health concerns','Loneliness / isolation','Time management']},
+      {text:'Are you aware of campus mental health and counselling services?',type:'radio',options:['Yes — I have used them and found them helpful','Yes — I know about them but never used them','I\'ve heard of them but don\'t know how to access','I was completely unaware these exist']},
+      {text:'How often do you actively practise stress-relief or self-care?',type:'radio',options:['Every day — it\'s part of my routine','A few times per week','Occasionally when I feel overwhelmed','Rarely or almost never','I don\'t know what works for me']},
+      {text:'Rate how well the college currently supports student mental health.',type:'rating',options:[]},
+      {text:'What kind of mental health support would be most helpful for you?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Simran Kaur',date:'2026-02-03',answers:['3 Stars','Academic performance pressure, Career & placement uncertainty','Yes — I know about them but never used them','A few times per week','2 Stars','More peer-led support groups and drop-in sessions']},
+      {id:2,name:'Farhan Ali',date:'2026-02-05',answers:['2 Stars','Financial difficulties, Academic performance pressure','I was completely unaware these exist','Rarely or almost never','1 Stars','Free anonymous counselling sessions, no appointment needed']},
+      {id:3,name:'Tanvi Shah',date:'2026-02-08',answers:['4 Stars','Time management','Yes — I have used them and found them helpful','Every day — it\'s part of my routine','4 Stars','Yoga and guided meditation classes in the weekly timetable']},
+    ]},
+  {id:6,title:'Digital Learning Experience',category:'Education/Tech',qtype:'mcq',topic:'Evaluating the effectiveness of online/hybrid learning platforms, LMS tools, and digital resources used across departments this year.',publish:'2026-02-05',validity:'2026-04-15',
+    questions:[
+      {text:'Which Learning Management Systems (LMS) does your department use?',type:'mcq',options:['Google Classroom','Moodle','Canvas LMS','Microsoft Teams','Blackboard / Brightspace','WhatsApp / Telegram groups','No formal LMS']},
+      {text:'How effective do you find hybrid or online classes overall?',type:'rating',options:[]},
+      {text:'What is your biggest challenge with digital learning?',type:'radio',options:['Unreliable or slow internet','Lack of real-time interaction with faculty','Too many different platforms to manage','Frequent technical issues','Difficulty focusing at home','Strong preference for physical class']},
+      {text:'Are digital study resources (videos, notes, slides) sufficient?',type:'radio',options:['Yes — very comprehensive','Mostly sufficient — minor gaps','Somewhat lacking — needs improvement','Very insufficient — I use external resources']},
+      {text:'Rate the overall quality of digital infrastructure at your institution.',type:'rating',options:[]},
+      {text:'What one digital tool or feature would most improve your learning?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Pradeep Nair',date:'2026-02-09',answers:['Google Classroom, Moodle','3 Stars','Unreliable or slow internet','Mostly sufficient — minor gaps','2 Stars','High-quality lecture recordings available offline']},
+      {id:2,name:'Zara Ahmed',date:'2026-02-11',answers:['Microsoft Teams, Canvas LMS','4 Stars','Too many different platforms to manage','Yes — very comprehensive','4 Stars','One unified app for all subjects, assignments and communication']},
+    ]},
+  {id:7,title:'Entrepreneurship & Startup Culture',category:'Election/Marketing',qtype:'radio',topic:'Gauging student interest in entrepreneurship, startup ecosystems, and what the institution can do to foster an innovation-first culture.',publish:'2026-01-25',validity:'2026-06-30',
+    questions:[
+      {text:'Do you currently have or plan to work on an entrepreneurial idea?',type:'radio',options:['Yes — I am actively building something now','Yes — I have a strong idea, starting soon','Maybe — I\'m still exploring','No — I prefer employment over entrepreneurship','No — I\'ve never considered it']},
+      {text:'What kind of support would most help your startup journey?',type:'mcq',options:['1-on-1 mentorship from industry founders','Seed funding or grant access','Co-working and incubation space on campus','Legal, financial & accounting guidance','Regular networking and pitch events','Technical skill workshops (coding, design)','Access to market research and datasets']},
+      {text:'Rate the college\'s current startup and innovation ecosystem.',type:'rating',options:[]},
+      {text:'Have you ever participated in a hackathon or startup competition?',type:'radio',options:['Yes — I\'ve won or placed in competitions','Yes — I participated but didn\'t win','No — but I\'m very interested','No — not relevant to me']},
+      {text:'Which sector does your startup idea fall under?',type:'mcq',options:['EdTech / Education','HealthTech / MedTech','FinTech / Finance','AgriTech / Rural solutions','Sustainability / CleanTech','Social impact','SaaS / B2B Software','E-commerce / Consumer tech','No idea yet']},
+      {text:'Describe your startup dream or biggest entrepreneurial goal in 1–2 sentences.',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Ishaan Gupta',date:'2026-01-30',answers:['Yes — I am actively building something now','1-on-1 mentorship from industry founders, Seed funding or grant access','3 Stars','Yes — I\'ve won or placed in competitions','EdTech / Education','An adaptive AI tutoring platform for rural school students']},
+      {id:2,name:'Meera Pillai',date:'2026-02-02',answers:['Yes — I have a strong idea, starting soon','Co-working and incubation space on campus, Regular networking and pitch events','2 Stars','No — but I\'m very interested','Sustainability / CleanTech','A sustainable fashion brand using local artisan crafts and zero-waste production']},
+      {id:3,name:'Yash Joshi',date:'2026-02-06',answers:['Maybe — I\'m still exploring','Technical skill workshops (coding, design)','3 Stars','Yes — I participated but didn\'t win','HealthTech / MedTech','A wearable health monitoring app for elderly care at home']},
+    ]},
+  {id:8,title:'Academic Curriculum Modernisation',category:'Book/Research',qtype:'mcq',topic:'Research on student satisfaction with academic curriculum, teaching methods, assessment approaches, and suggestions for modernisation.',publish:'2026-02-12',validity:'2026-05-30',
+    questions:[
+      {text:'How satisfied are you with your current curriculum\'s relevance and quality?',type:'rating',options:[]},
+      {text:'Which teaching methods do you find most effective?',type:'mcq',options:['Traditional lectures with slides','Case studies & group discussion','Hands-on lab or project work','Flipped classroom model','Industry expert guest lectures','Short video-based modules','Peer teaching & collaboration','Problem-based learning (PBL)']},
+      {text:'How relevant is your curriculum to real industry and job market needs?',type:'radio',options:['Very relevant — industry-aligned and practical','Somewhat relevant — but some outdated modules','Outdated in significant parts — needs major update','Mostly outdated — not preparing us for jobs','Completely outdated — full overhaul needed']},
+      {text:'Rate the fairness and effectiveness of current assessment methods.',type:'rating',options:[]},
+      {text:'How frequently does your department update its curriculum?',type:'radio',options:['Every year or more frequently','Every 2–3 years','Every 4–5 years','Rarely — same for many years','I have no idea']},
+      {text:'What one subject or skill should be urgently added to your curriculum?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Kavya Reddy',date:'2026-02-13',answers:['3 Stars','Case studies & group discussion, Industry expert guest lectures','Somewhat relevant — but some outdated modules','3 Stars','Every 2–3 years','Data science and applied analytics as a core graduation requirement']},
+      {id:2,name:'Nikhil Bansal',date:'2026-02-14',answers:['4 Stars','Hands-on lab or project work, Short video-based modules','Very relevant — industry-aligned and practical','4 Stars','Every year or more frequently','Entrepreneurship fundamentals and startup financing as a semester course']},
+    ]},
+  {id:9,title:'Campus Transport & Commute Experience',category:'Campus/Social',qtype:'radio',topic:'Understanding how students commute to campus, transport challenges, and what improvements would make daily travel safer and easier.',publish:'2026-02-08',validity:'2026-04-20',
+    questions:[
+      {text:'What is your primary mode of daily commute to college?',type:'radio',options:['College-provided bus service','Private vehicle (car / bike)','Public transport (bus / metro / train)','Auto-rickshaw / cab (Ola, Uber)','Bicycle or walk — I live nearby','I stay in the college hostel']},
+      {text:'What transport-related challenges do you face most often?',type:'mcq',options:['Long travel time (60+ min each way)','Overcrowded buses or transport','Poor road or route conditions','High daily commute costs','Insufficient college bus coverage','Unsafe conditions (especially at night)','Unreliable timing or frequent delays']},
+      {text:'Rate your overall daily commute experience to and from college.',type:'rating',options:[]},
+      {text:'Would you use an on-demand campus shuttle or app-based bus tracking?',type:'radio',options:['Yes — definitely would use it daily','Yes — occasionally on select days','Maybe — depends on the cost','Unlikely — I manage fine already','No — not relevant to me']},
+      {text:'What one change would make your commute significantly easier?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Divya Menon',date:'2026-02-10',answers:['Public transport (bus / metro / train)','Long travel time (60+ min each way), Overcrowded buses or transport','2 Stars','Yes — definitely would use it daily','Real-time bus tracking app with live seat availability']},
+      {id:2,name:'Saurav Ghosh',date:'2026-02-12',answers:['Private vehicle (car / bike)','High daily commute costs, Poor road or route conditions','3 Stars','Maybe — depends on the cost','More designated parking for students on bikes']},
+      {id:3,name:'Anjali Puri',date:'2026-02-14',answers:['College-provided bus service','Unreliable timing or frequent delays, Insufficient college bus coverage','2 Stars','Yes — definitely would use it daily','More bus routes covering residential areas farther from campus']},
+    ]},
+  {id:10,title:'Social Media & Digital Well-being',category:'Education/Tech',qtype:'mcq',topic:'Examining social media usage patterns among students, impact on mental health, academic performance, and digital literacy.',publish:'2026-02-03',validity:'2026-05-01',
+    questions:[
+      {text:'How many hours per day do you spend on social media on average?',type:'radio',options:['Less than 1 hour','1–2 hours','2–4 hours','4–6 hours','More than 6 hours — I lose track']},
+      {text:'Which social media platforms do you actively use?',type:'mcq',options:['Instagram','YouTube','WhatsApp','Twitter / X','LinkedIn','Snapchat','Reddit','Pinterest','TikTok / Moj','Discord']},
+      {text:'How has social media affected your academic focus and study time?',type:'radio',options:['Very positively — I use it for learning','Slightly positively — useful resources','No real impact — I manage time well','Slightly negatively — sometimes distracting','Very negatively — seriously hurts my grades']},
+      {text:'Which social media habits concern you most?',type:'mcq',options:['Wasting time scrolling','Comparison and negative self-image','Cyberbullying or online harassment','Fake news and misinformation','Addiction-like compulsive checking','FOMO (fear of missing out)','Privacy and data security risks']},
+      {text:'Rate your own digital literacy and ability to use online tools effectively.',type:'rating',options:[]},
+      {text:'How do you personally maintain a healthy balance with social media?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Mansi Jain',date:'2026-02-07',answers:['2–4 hours','Instagram, YouTube, WhatsApp','Slightly negatively — sometimes distracting','Wasting time scrolling, FOMO (fear of missing out)','3 Stars','I use app timers and keep phone away during study hours']},
+      {id:2,name:'Dev Kapoor',date:'2026-02-09',answers:['1–2 hours','LinkedIn, YouTube, Reddit','Slightly positively — useful resources','Fake news and misinformation, Privacy and data security risks','4 Stars','I curate my feed carefully and follow only educational accounts']},
+    ]},
+  {id:11,title:'College Canteen & Food Quality Survey',category:'Campus/Social',qtype:'rating',topic:'Assessing student satisfaction with canteen food quality, hygiene standards, menu variety, pricing, and service efficiency.',publish:'2026-02-14',validity:'2026-04-10',
+    questions:[
+      {text:'Rate the overall food quality and taste in the college canteen.',type:'rating',options:[]},
+      {text:'Rate the hygiene and cleanliness standards maintained in the canteen.',type:'rating',options:[]},
+      {text:'Which aspects of the canteen need the most improvement?',type:'mcq',options:['Food taste and quality','Menu variety and options','Pricing and affordability','Hygiene and cleanliness','Speed of service','Seating capacity and comfort','Opening hours','Nutritional value of food']},
+      {text:'How would you describe the current canteen pricing for students?',type:'radio',options:['Very affordable — reasonable for all','Fairly priced — acceptable for most','Slightly expensive — but manageable','Expensive — a financial burden for many','Very overpriced — needs urgent revision']},
+      {text:'Would you like more healthy or speciality food options added?',type:'radio',options:['Yes — definitely, it\'s much needed','Yes — but keep current popular items too','I\'m neutral — I eat whatever is available','No — current options suit me fine']},
+      {text:'What specific dish or change would you most like to see added?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Pooja Iyer',date:'2026-02-15',answers:['3 Stars','2 Stars','Food taste and quality, Hygiene and cleanliness','Slightly expensive — but manageable','Yes — definitely, it\'s much needed','More South Indian options — idli, dosa, and upma daily']},
+      {id:2,name:'Sahil Sharma',date:'2026-02-15',answers:['4 Stars','3 Stars','Menu variety and options, Pricing and affordability','Fairly priced — acceptable for most','Yes — but keep current popular items too','Healthy meal counter with calorie info displayed']},
+    ]},
+  {id:12,title:'Internship & Career Readiness Survey',category:'Book/Research',qtype:'mcq',topic:'Research on student preparedness for the job market, internship experiences, career guidance effectiveness, and placement support quality.',publish:'2026-02-10',validity:'2026-06-15',
+    questions:[
+      {text:'Have you completed any internship or industry experience so far?',type:'radio',options:['Yes — multiple internships (3 or more)','Yes — one or two internships','No — but I am actively searching','No — I plan to start looking next semester','No — internships are not relevant to my field']},
+      {text:'How prepared do you feel for entering the job market after graduation?',type:'rating',options:[]},
+      {text:'Which career support services do you currently use or have used?',type:'mcq',options:['College placement cell / TPO','Career counselling and guidance sessions','Resume and CV writing workshops','Mock interviews and GD prep','Industry networking and alumni events','LinkedIn / personal branding help','Job portals (Internshala, Naukri, LinkedIn)','None — I rely on self-preparation']},
+      {text:'What is your biggest concern about your career prospects after graduation?',type:'radio',options:['Finding a job relevant to my degree','Competition and limited job openings','Low starting salaries in my sector','Lack of practical industry skills','Not having a strong professional network','Unclear career direction','Geographical limitations']},
+      {text:'Rate the quality of your college\'s placement and career support.',type:'rating',options:[]},
+      {text:'What one resource or program would significantly improve your career readiness?',type:'text',options:[]}
+    ],
+    responses:[
+      {id:1,name:'Akash Singh',date:'2026-02-13',answers:['Yes — one or two internships','3 Stars','College placement cell / TPO, Mock interviews and GD prep','Lack of practical industry skills','3 Stars','A 2-week live industry project before final placements begin']},
+      {id:2,name:'Shreya Rao',date:'2026-02-14',answers:['Yes — multiple internships (3 or more)','4 Stars','LinkedIn / personal branding help, Industry networking and alumni events','Not having a strong professional network','3 Stars','Monthly one-on-one sessions with alumni in my target industry']},
+    ]},
+];
+
+// ═══════════════════ STATE ═══════════════════
+let surveys=[], currentFilter='all', currentSurvey=null, formMode=false, answers={};
+
+const catCfg={
+  'Education/Tech':{stripe:'stripe-edu',pill:'pill-edu',icon:'🎓'},
+  'Campus/Social':{stripe:'stripe-campus',pill:'pill-campus',icon:'🏫'},
+  'Election/Marketing':{stripe:'stripe-elect',pill:'pill-elect',icon:'🗳️'},
+  'Book/Research':{stripe:'stripe-book',pill:'pill-book',icon:'📚'},
+};
+
+// ═══════════════════ DATA ═══════════════════
+function loadSurveys(){
+  let stored=null;
+  try{stored=JSON.parse(localStorage.getItem('surveys')||'null');}catch(e){}
+  if(stored&&Array.isArray(stored)){
+    const ids=new Set(stored.map(s=>s.id));
+    const missing=SEED.filter(s=>!ids.has(s.id));
+    surveys=[...stored,...missing];
+  } else { surveys=JSON.parse(JSON.stringify(SEED)); }
+  localStorage.setItem('surveys',JSON.stringify(surveys));
+}
+loadSurveys();
+window.addEventListener('storage',e=>{
+  if(e.key==='surveys'){loadSurveys();updateStats();renderFeatured();applyFilters();showSyncBadge();}
+});
+function showSyncBadge(){
+  const b=document.getElementById('sync-badge');
+  if(!b)return;
+  b.style.opacity='1';b.style.transform='translateY(0)';
+  setTimeout(()=>{b.style.opacity='0';b.style.transform='translateY(-8px)';},3000);
+}
+function manualSync(){
+  loadSurveys();updateStats();renderFeatured();applyFilters();
+  const n=document.getElementById('admin-notice');
+  if(n){n.style.borderColor='#3ecf8e';n.style.background='rgba(62,207,142,0.05)';
+    setTimeout(()=>{n.style.borderColor='var(--border)';n.style.background='#fff';},1600);}
+}
+
+// ═══════════════════ HELPERS ═══════════════════
+function getStatus(v){
+  if(!v)return{label:'Open',cls:'dot-active',tcls:'text-active',urgent:false};
+  const diff=(new Date(v)-new Date())/86400000;
+  if(diff<0)return{label:'Closed',cls:'dot-expired',tcls:'text-expired',urgent:false};
+  if(diff<7)return{label:`${Math.ceil(diff)}d left`,cls:'dot-expiring',tcls:'text-expiring',urgent:true};
+  return{label:new Date(v).toLocaleDateString('en-IN',{day:'numeric',month:'short'}),cls:'dot-active',tcls:'text-active',urgent:false};
+}
+function isExp(v){return v&&new Date(v)<new Date();}
+function esc(s){return(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+function updateStats(){
+  document.getElementById('hs-total').textContent=surveys.length;
+  document.getElementById('hs-active').textContent=surveys.filter(s=>!isExp(s.validity)).length;
+  document.getElementById('hs-resp').textContent=surveys.reduce((a,s)=>a+(s.responses||[]).length,0);
+}
+
+// ═══════════════════ FEATURED ═══════════════════
+function renderFeatured(){
+  const sec=document.getElementById('featured-section');
+  const active=surveys.filter(s=>!isExp(s.validity));
+  if(!active.length){sec.innerHTML='';return;}
+  const f=[...active].sort((a,b)=>(b.responses||[]).length-(a.responses||[]).length)[0];
+  const cfg=catCfg[f.category]||catCfg['Education/Tech'];
+  const st=getStatus(f.validity);
+  sec.innerHTML=`<div class="feat-banner" onclick="openDrawer(${f.id})">
+    <div style="position:relative;z-index:1;">
+      <div class="feat-tag">⭐ Featured Survey</div>
+      <div class="feat-title">${f.title}</div>
+      <div class="feat-desc">${f.topic||''}</div>
+      <div class="feat-meta">
+        <div class="feat-meta-item">${cfg.icon} ${f.category}</div>
+        <div class="feat-meta-item">❓ ${(f.questions||[]).length} questions</div>
+        <div class="feat-meta-item">📅 Closes ${st.label}</div>
+      </div>
+    </div>
+    <div class="feat-action">
+      <div><div class="feat-num">${(f.responses||[]).length}</div><div class="feat-lbl">Responses</div></div>
+      <button class="btn-take" onclick="event.stopPropagation();openDrawer(${f.id});setTimeout(startForm,120)">Take Survey →</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════ FILTER & RENDER ═══════════════════
+function setFilter(el,cat){
+  document.querySelectorAll('.f-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter=cat;applyFilters();
+}
+function mobileNav(el,cat){
+  document.querySelectorAll('.mob-nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter=cat;
+  document.querySelectorAll('.f-chip').forEach(c=>{
+    const t=c.textContent.trim();
+    c.classList.toggle('active',cat==='all'?t==='All':t.includes(cat.split('/')[0]));
+  });
+  applyFilters();window.scrollTo({top:0,behavior:'smooth'});
+}
+function applyFilters(){
+  const q=document.getElementById('search-input').value.toLowerCase().trim();
+  const sort=(document.getElementById('sort-select')||{}).value||'newest';
+  let list=surveys.filter(s=>{
+    const mc=currentFilter==='all'||s.category===currentFilter;
+    const mt=!q||s.title.toLowerCase().includes(q)||(s.topic||'').toLowerCase().includes(q);
+    return mc&&mt;
+  });
+  if(sort==='popular')list.sort((a,b)=>(b.responses||[]).length-(a.responses||[]).length);
+  else if(sort==='deadline')list.sort((a,b)=>{
+    const da=a.validity?new Date(a.validity):new Date('2099-01-01');
+    const db=b.validity?new Date(b.validity):new Date('2099-01-01');
+    return da-db;
+  });
+  renderCards(list);
+  document.getElementById('section-count').textContent=`${list.length} survey${list.length!==1?'s':''}`;
+  document.getElementById('section-title').textContent=currentFilter==='all'?'All Surveys':`${currentFilter} Surveys`;
+}
+function renderCards(list){
+  const grid=document.getElementById('cards-grid');
+  const empty=document.getElementById('empty-state');
+  grid.innerHTML='';
+  if(!list.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  list.forEach((s,idx)=>{
+    const cfg=catCfg[s.category]||catCfg['Education/Tech'];
+    const st=getStatus(s.validity);
+    const c=document.createElement('div');
+    c.className='s-card';c.style.animationDelay=(idx*0.05)+'s';
+    c.innerHTML=`<div class="s-stripe ${cfg.stripe}"></div>
+      <div class="s-body">
+        <div class="s-top-row">
+          <span class="cat-pill ${cfg.pill}">${cfg.icon} ${s.category.split('/')[0]}</span>
+          <span class="status-text ${st.tcls}"><span class="status-dot ${st.cls}"></span>${st.label}</span>
+        </div>
+        <div class="s-title">${s.title}</div>
+        <div class="s-desc">${s.topic||'No description provided.'}</div>
+      </div>
+      <div class="s-info">
+        <div class="info-item"><div class="info-val">${(s.questions||[]).length}</div><div class="info-lbl">Questions</div></div>
+        <div class="info-item"><div class="info-val">${(s.responses||[]).length}</div><div class="info-lbl">Responses</div></div>
+        <div class="info-item"><div class="info-val">${s.qtype?s.qtype.toUpperCase():'MIX'}</div><div class="info-lbl">Type</div></div>
+      </div>
+      <div class="s-footer">
+        <span class="deadline-txt ${st.urgent?'urgent':''}">📅 ${s.validity?'Until '+st.label:'Open ended'}</span>
+        <button class="btn-card" onclick="event.stopPropagation();openDrawer(${s.id})">Details →</button>
+      </div>`;
+    c.onclick=()=>openDrawer(s.id);
+    grid.appendChild(c);
+  });
+}
+
+// ═══════════════════ DRAWER ═══════════════════
+function openDrawer(id){
+  const s=surveys.find(sv=>sv.id===id);if(!s)return;
+  currentSurvey=s;formMode=false;answers={};
+  renderPreview();
+  document.getElementById('drawer-overlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeDrawer(){
+  document.getElementById('drawer-overlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+  document.body.style.overflow='';
+  document.getElementById('form-footer').style.display='none';
+  setTimeout(()=>{currentSurvey=null;},320);
+}
+function drawerBack(){
+  if(formMode){formMode=false;answers={};renderPreview();}
+  else{closeDrawer();}
+}
+function startForm(){
+  if(!currentSurvey)return;
+  if(isExp(currentSurvey.validity)){alert('This survey is closed — submissions are no longer accepted.');return;}
+  formMode=true;renderForm();
+}
+
+function renderPreview(){
+  const s=currentSurvey;
+  const cfg=catCfg[s.category]||catCfg['Education/Tech'];
+  const st=getStatus(s.validity);
+  const exp=isExp(s.validity);
+  document.getElementById('form-footer').style.display='none';
+  document.getElementById('drawer-back-btn').textContent='← Back to surveys';
+  const qHTML=(s.questions||[]).map((q,i)=>{
+    const tl={mcq:'Multiple Choice',radio:'Single Choice',rating:'Star Rating',text:'Open Text'}[q.type]||q.type;
+    const opts=q.options&&q.options.length?`<div class="q-prev-opts">${q.options.map(o=>`<span class="q-prev-chip">${o}</span>`).join('')}</div>`:'';
+    return `<div class="q-prev-item"><div class="q-num">${i+1}</div>
+      <div style="flex:1;min-width:0;"><div class="q-prev-text">${q.text}</div>
+      <div class="q-prev-type">${tl}</div>${opts}</div></div>`;
+  }).join('');
+  const recents=(s.responses||[]).slice(-4).reverse();
+  const rHTML=recents.length?recents.map(r=>`<div class="p-item">
+    <div class="p-av">${(r.name||'A').charAt(0).toUpperCase()}</div>
+    <div><div class="p-name">${r.name||'Anonymous'}</div><div class="p-date">${r.date||'—'}</div></div>
+    <div class="p-ans">${r.answers&&r.answers[0]?r.answers[0]:'—'}</div>
+  </div>`).join(''):'<div style="padding:16px;text-align:center;font-size:13px;color:var(--ink4);">No responses yet — be the first!</div>';
+  document.getElementById('drawer-body').innerHTML=`
+    <div class="d-tag"><span class="cat-pill ${cfg.pill}" style="font-size:11px;">${cfg.icon} ${s.category}</span></div>
+    <div class="d-title">${s.title}</div>
+    <div class="d-desc">${s.topic||'No description.'}</div>
+    <div class="d-stats">
+      <div class="d-stat"><div class="v">${(s.questions||[]).length}</div><div class="l">Questions</div></div>
+      <div class="d-stat"><div class="v">${(s.responses||[]).length}</div><div class="l">Responses</div></div>
+      <div class="d-stat"><div class="v ${st.tcls}" style="font-size:13px;">${st.label}</div><div class="l">Deadline</div></div>
+    </div>
+    <div class="d-sec-title">❓ Questions Preview</div>
+    <div class="q-preview">${qHTML||'<div style="padding:14px;text-align:center;font-size:13px;color:var(--ink4);">No questions yet.</div>'}</div>
+    <div class="d-sec-title">👥 Recent Participants</div>
+    <div class="q-preview" style="margin-bottom:22px;">${rHTML}</div>
+    ${!exp?`<button class="btn-start" onclick="startForm()">✍️ Take This Survey →</button>`
+    :`<div class="survey-closed">🔒 This survey is now closed. No longer accepting submissions.</div>`}`;
+}
+
+function renderForm(){
+  const s=currentSurvey;
+  document.getElementById('drawer-back-btn').textContent='← Back to details';
+  document.getElementById('form-footer').style.display='block';
+  document.getElementById('resp-name').value='';
+  document.getElementById('submit-btn').disabled=false;
+  document.getElementById('submit-btn').textContent='✅ Submit My Responses';
+  document.getElementById('drawer-body').innerHTML=`
+    <div class="form-hd">
+      <div class="form-title">${s.title}</div>
+      <div class="form-sub">Complete all questions and submit at the bottom.</div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span id="prog-txt">0 of ${s.questions.length} answered</span><span>${s.questions.length} total</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    ${(s.questions||[]).map((q,i)=>buildQ(q,i)).join('')}
+    <div id="success-screen" class="success-screen">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Thank you for participating!</div>
+      <div class="success-sub">Your response has been recorded.<br>Your voice helps shape a better campus.</div>
+      <button class="btn-browse" onclick="closeDrawer()">← Browse More Surveys</button>
+    </div>`;
+}
+
+function buildQ(q,i){
+  const tl={mcq:'Select all that apply',radio:'Choose one',rating:'Rate 1–5 stars',text:'Open response'}[q.type]||'';
+  if(q.type==='rating')return`<div class="form-q" id="fq-${i}">
+    <div class="fq-type-lbl">${tl}</div>
+    <div class="fq-text"><span class="fq-badge">${i+1}</span>${q.text}</div>
+    <div class="stars-row">${[1,2,3,4,5].map(n=>`<button class="star-btn" onclick="pickStar(this,${i},${n})">★</button>`).join('')}</div>
+    <div class="star-lbl" id="slbl-${i}">Tap a star to rate</div>
+  </div>`;
+  if(q.type==='text')return`<div class="form-q" id="fq-${i}">
+    <div class="fq-type-lbl">${tl}</div>
+    <div class="fq-text"><span class="fq-badge">${i+1}</span>${q.text}</div>
+    <textarea class="text-ans" id="tans-${i}" oninput="answers['q${i}']=this.value.trim();updateProg()" placeholder="Type your answer here…"></textarea>
+  </div>`;
+  if(q.type==='radio')return`<div class="form-q" id="fq-${i}">
+    <div class="fq-type-lbl">${tl}</div>
+    <div class="fq-text"><span class="fq-badge">${i+1}</span>${q.text}</div>
+    ${(q.options||[]).map(o=>`<div class="radio-opt" data-q="${i}" onclick="pickRadio(this,${i},'${esc(o)}')">\
+<div class="radio-circle"></div>${o}</div>`).join('')}
+  </div>`;
+  if(q.type==='mcq')return`<div class="form-q" id="fq-${i}">
+    <div class="fq-type-lbl">${tl}</div>
+    <div class="fq-text"><span class="fq-badge">${i+1}</span>${q.text}</div>
+    ${(q.options||[]).map(o=>`<div class="check-opt" data-q="${i}" data-v="${esc(o)}" onclick="toggleCheck(this,${i})">\
+<div class="check-box"></div>${o}</div>`).join('')}
+  </div>`;
+  return'';
+}
+
+function pickStar(btn,qi,val){
+  btn.parentElement.querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('lit',i<val));
+  const lbs=['','Poor ⭐','Fair ⭐⭐','Good ⭐⭐⭐','Great ⭐⭐⭐⭐','Excellent ⭐⭐⭐⭐⭐'];
+  const lbl=document.getElementById('slbl-'+qi);
+  if(lbl)lbl.textContent=`${val}/5 — ${lbs[val]}`;
+  answers['q'+qi]=val+' Stars';updateProg();
+}
+function pickRadio(el,qi,val){
+  document.querySelectorAll('.radio-opt[data-q="'+qi+'"]').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');answers['q'+qi]=val;updateProg();
+}
+function toggleCheck(el,qi){
+  el.classList.toggle('sel');
+  const checked=[...document.querySelectorAll('.check-opt[data-q="'+qi+'"].sel')].map(e=>e.dataset.v);
+  answers['q'+qi]=checked.length?checked.join(', '):'';updateProg();
+}
+function updateProg(){
+  if(!currentSurvey)return;
+  const total=currentSurvey.questions.length;
+  const done=Object.values(answers).filter(v=>v&&v.trim()!=='').length;
+  const pct=Math.round((done/total)*100);
+  const f=document.getElementById('prog-fill');const t=document.getElementById('prog-txt');
+  if(f)f.style.width=pct+'%';
+  if(t)t.textContent=`${done} of ${total} answered`;
+}
+function submitResponse(){
+  const s=currentSurvey;if(!s)return;
+  const name=document.getElementById('resp-name').value.trim()||'Anonymous';
+  const ansArr=(s.questions||[]).map((_,i)=>answers['q'+i]||'—');
+  if(!s.responses)s.responses=[];
+  s.responses.push({id:Date.now(),name,date:new Date().toISOString().split('T')[0],answers:ansArr});
+  localStorage.setItem('surveys',JSON.stringify(surveys));
+  document.getElementById('form-footer').style.display='none';
+  const ss=document.getElementById('success-screen');
+  if(ss){ss.classList.add('show');ss.scrollIntoView({behavior:'smooth',block:'center'});}
+  updateStats();renderFeatured();applyFilters();
+}
+
+// ═══════════════════ INIT ═══════════════════
+updateStats();renderFeatured();applyFilters();
+</script>
+</body>
+</html>
